@@ -1,0 +1,110 @@
+.dashboard-page {
+  min-height: 100vh;
+
+  padding: var(--space-8);
+
+  background: var(--background-soft);
+}
+
+.dashboard-header {
+  margin-bottom: var(--space-8);
+}
+
+.dashboard-title {
+  margin-bottom: .5rem;
+}
+
+.dashboard-subtitle {
+  color: var(--text-secondary);
+}
+
+.dashboard-kpis {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+
+  gap: var(--space-5);
+
+  margin-bottom: var(--space-8);
+}
+
+.kpi-card {
+  background: white;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: var(--radius-xl);
+
+  padding: var(--space-6);
+
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-value {
+  font-size: var(--font-size-4xl);
+
+  font-weight: var(--font-weight-bold);
+
+  color: var(--color-brand-600);
+
+  margin: 0;
+}
+
+.kpi-label {
+  margin-top: .5rem;
+
+  color: var(--text-secondary);
+}
+
+.dashboard-actions {
+  background: white;
+
+  border-radius: var(--radius-xl);
+
+  border: 1px solid var(--border-light);
+
+  padding: var(--space-6);
+
+  margin-bottom: var(--space-8);
+}
+
+.action-buttons {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: var(--space-4);
+
+  margin-top: var(--space-4);
+}
+
+.action-btn {
+  border: none;
+
+  padding: 1rem 1.5rem;
+
+  border-radius: var(--radius-lg);
+
+  background: var(--color-brand-600);
+
+  color: white;
+
+  font-weight: var(--font-weight-semibold);
+
+  cursor: pointer;
+}
+
+.dashboard-activity {
+  background: white;
+
+  border-radius: var(--radius-xl);
+
+  border: 1px solid var(--border-light);
+
+  padding: var(--space-6);
+}
+
+.activity-list {
+  padding-left: 1.5rem;
+}

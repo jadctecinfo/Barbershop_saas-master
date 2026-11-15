@@ -1,0 +1,186 @@
+/* =====================================
+   PAGINA AUTH
+   ===================================== */
+
+.auth-page {
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: var(--space-6);
+
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-50),
+    var(--background-soft)
+  );
+}
+
+/* =====================================
+   CARD
+   ===================================== */
+
+.auth-card {
+  width: 100%;
+  max-width: 520px;
+
+  background: var(--surface-primary);
+
+  border: 1px solid var(--border-light);
+
+  border-radius: var(--radius-2xl);
+
+  padding: var(--space-10);
+
+  box-shadow: var(--shadow-lg);
+}
+
+/* =====================================
+   BADGE
+   ===================================== */
+
+.auth-badge {
+  display: inline-flex;
+
+  padding: 0.5rem 1rem;
+
+  margin-bottom: var(--space-4);
+
+  border-radius: var(--radius-pill);
+
+  background: var(--color-brand-100);
+
+  color: var(--color-brand-700);
+
+  font-size: var(--font-size-sm);
+
+  font-weight: var(--font-weight-semibold);
+}
+
+/* =====================================
+   TITULOS
+   ===================================== */
+
+.auth-title {
+  font-size: var(--font-size-4xl);
+
+  margin-bottom: var(--space-2);
+
+  line-height: 1.1;
+}
+
+.auth-description {
+  margin-bottom: var(--space-8);
+
+  color: var(--text-secondary);
+}
+
+/* =====================================
+   FORMULARIO
+   ===================================== */
+
+.auth-group {
+  margin-bottom: var(--space-5);
+}
+
+.auth-label {
+  display: block;
+
+  margin-bottom: 0.5rem;
+
+  font-weight: var(--font-weight-semibold);
+
+  color: var(--text-primary);
+}
+
+/* =====================================
+   INPUTS
+   ===================================== */
+
+.auth-input {
+  width: 100%;
+
+  padding: 1rem;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: var(--radius-lg);
+
+  background: white;
+
+  transition: var(--transition-normal);
+
+  background: #ffffff;
+}
+
+.auth-input:focus {
+  outline: none;
+
+  border-color: var(--color-brand-500);
+
+  box-shadow: 0 0 0 4px rgba(59,130,246,.15);
+}
+
+/* =====================================
+   BOTON
+   ===================================== */
+
+.auth-button {
+  width: 100%;
+
+  padding: 1rem;
+
+  margin-top: var(--space-2);
+
+  border: none;
+
+  border-radius: var(--radius-lg);
+
+  background: var(--color-brand-600);
+
+  color: white;
+
+  font-weight: var(--font-weight-semibold);
+
+  transition: var(--transition-normal);
+}
+
+.auth-button:hover {
+  background: var(--color-brand-700);
+}
+
+/* =====================================
+   FOOTER
+   ===================================== */
+
+.auth-footer {
+  margin-top: var(--space-6);
+
+  text-align: center;
+
+  font-size: var(--font-size-sm);
+
+  color: var(--text-secondary);
+}
+
+.auth-footer a {
+  color: var(--color-brand-600);
+
+  font-weight: var(--font-weight-semibold);
+}
+
+/* =====================================
+   RESPONSIVE
+   ===================================== */
+
+@media (max-width: 768px) {
+  .auth-card {
+    padding: var(--space-8);
+  }
+
+  .auth-title {
+    font-size: var(--font-size-4xl);
+  }
+}
