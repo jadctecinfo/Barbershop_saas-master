@@ -15,9 +15,8 @@ throw new Error(
 // ======================================
 
 function getToken() {
-return localStorage.getItem("barbershop_token");
+  return localStorage.getItem("token");
 }
-
 // ======================================
 // CONSTRUIR URL
 // ======================================

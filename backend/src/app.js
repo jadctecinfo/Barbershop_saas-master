@@ -13,6 +13,7 @@ const scheduleRoutes = require("./routes/schedule.routes");
 const availabilityRoutes = require("./routes/availability.routes");
 const appointmentRoutes = require("./routes/appointment.routes");
 const publicRoutes = require("./routes/public.routes");
+const clientRoutes = require("./routes/client.routes");
  
 const app = express();
  
@@ -78,6 +79,15 @@ app.use(
 barberRoutes
 );
  
+// ==============================
+// RUTAS DE CLIENTES
+// ==============================
+
+app.use(
+  "/api/tenants/:tenantId/clients",
+  clientRoutes
+);
+
 // ==============================
 // RUTAS DE HORARIOS
 // ==============================
