@@ -1,11 +1,73 @@
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router";
 
-export default function DashboardLayout({
-  children,
-}) {
-  const user = JSON.parse(
-    localStorage.getItem("user")
+function getStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem("user") || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function getTenantSettings(tenantId) {
+  try {
+    const raw = localStorage.getItem(
+      `barbershop_settings_${tenantId || "default"}`
+    );
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function DashboardLayout({ children }) {
+  const location = useLocation();
+  const user = getStoredUser();
+  const tenantId = user?.tenant_id;
+
+  const [brandSettings, setBrandSettings] = useState(() =>
+    getTenantSettings(tenantId)
   );
+  const [logoError, setLogoError] = useState(false);
+
+  useEffect(() => {
+    setBrandSettings(getTenantSettings(tenantId));
+    setLogoError(false);
+
+    function handleSettingsUpdated(event) {
+      if (event?.detail && typeof event.detail === "object") {
+        setBrandSettings(event.detail);
+        setLogoError(false);
+      } else {
+        setBrandSettings(getTenantSettings(tenantId));
+        setLogoError(false);
+      }
+    }
+
+    function handleStorageChange(event) {
+      if (
+        !event.key ||
+        event.key === `barbershop_settings_${tenantId || "default"}`
+      ) {
+        setBrandSettings(getTenantSettings(tenantId));
+        setLogoError(false);
+      }
+    }
+
+    window.addEventListener(
+      "barbershop-settings-updated",
+      handleSettingsUpdated
+    );
+    window.addEventListener("storage", handleStorageChange);
+
+    return () => {
+      window.removeEventListener(
+        "barbershop-settings-updated",
+        handleSettingsUpdated
+      );
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, [tenantId]);
 
   function logout() {
     localStorage.removeItem("token");
@@ -14,8 +76,12 @@ export default function DashboardLayout({
     window.location.href = "/login";
   }
 
-  const currentPath =
-    window.location.pathname;
+  const currentPath = location?.pathname || window.location.pathname;
+
+  const brandName = brandSettings?.businessName?.trim() || "BarberShop";
+  const brandColor = brandSettings?.brandColor || "#2563eb";
+  const customLogo =
+    !logoError && brandSettings?.logoUrl ? brandSettings.logoUrl : "";
 
   const menu = [
     {
@@ -94,33 +160,64 @@ export default function DashboardLayout({
               "1px solid rgba(255,255,255,.08)",
           }}
         >
-          <div
-            style={{
-              fontSize: "55px",
-              marginBottom: "10px",
-            }}
-          >
-            💈
-          </div>
+          {customLogo ? (
+            <div
+              style={{
+                width: "84px",
+                height: "84px",
+                margin: "0 auto 12px",
+                borderRadius: "20px",
+                background: "rgba(255,255,255,.06)",
+                border: "1px solid rgba(255,255,255,.14)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                overflow: "hidden",
+                padding: "8px",
+                boxSizing: "border-box",
+              }}
+            >
+              <img
+                src={customLogo}
+                alt={`Logo ${brandName}`}
+                onError={() => setLogoError(true)}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                }}
+              />
+            </div>
+          ) : (
+            <div
+              style={{
+                fontSize: "55px",
+                marginBottom: "10px",
+              }}
+            >
+              💈
+            </div>
+          )}
 
           <h1
             style={{
               margin: 0,
               color: "#ffffff",
-              fontSize: "32px",
+              fontSize: brandName.length > 18 ? "24px" : "32px",
               fontWeight: "800",
               letterSpacing: ".5px",
+              lineHeight: 1.2,
             }}
           >
-            BarberShop
+            {brandName}
           </h1>
 
           <div
             style={{
-              color: "#3b82f6",
+              color: brandColor,
               fontSize: "15px",
               fontWeight: "700",
-              marginTop: "5px",
+              marginTop: "6px",
             }}
           >
             SaaS Enterprise
@@ -189,7 +286,7 @@ export default function DashboardLayout({
                   fontSize: "15px",
                   fontWeight: "600",
                   background: active
-                    ? "linear-gradient(135deg,#2563eb,#3b82f6)"
+                    ? `linear-gradient(135deg,${brandColor},#3b82f6)`
                     : "transparent",
                   boxShadow: active
                     ? "0 10px 25px rgba(37,99,235,.35)"
@@ -298,7 +395,7 @@ export default function DashboardLayout({
 
             <div
               style={{
-                color: "#2563eb",
+                color: brandColor,
                 fontSize: "15px",
                 fontWeight: "700",
                 marginTop: "4px",
@@ -328,7 +425,7 @@ export default function DashboardLayout({
                 height: "52px",
                 borderRadius: "50%",
                 background:
-                  "linear-gradient(135deg,#2563eb,#4f46e5)",
+                  `linear-gradient(135deg,${brandColor},#4f46e5)`,
                 color: "#fff",
                 display: "flex",
                 alignItems: "center",
