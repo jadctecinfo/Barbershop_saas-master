@@ -5,9 +5,9 @@ const API_URL = import.meta.env.VITE_API_URL;
 // ======================================
 
 if (!API_URL) {
-throw new Error(
-"VITE_API_URL no está configurada en el archivo .env"
-);
+  throw new Error(
+    "VITE_API_URL no está configurada en el archivo .env"
+  );
 }
 
 // ======================================
@@ -17,16 +17,18 @@ throw new Error(
 function getToken() {
   return localStorage.getItem("token");
 }
+
 // ======================================
 // CONSTRUIR URL
 // ======================================
 
 function buildUrl(endpoint) {
-if (!endpoint.startsWith("/")) {
-endpoint = `/${endpoint}`;
-}
+  const baseUrl = API_URL.replace(/\/+$/, "");
+  const cleanEndpoint = endpoint.startsWith("/")
+    ? endpoint
+    : `/${endpoint}`;
 
-return `${API_URL}${endpoint}`;
+  return `${baseUrl}${cleanEndpoint}`;
 }
 
 // ======================================
@@ -34,215 +36,154 @@ return `${API_URL}${endpoint}`;
 // ======================================
 
 async function parseResponse(response) {
-const contentType =
-response.headers.get("content-type");
+  const contentType = response.headers.get("content-type");
 
-if (
-contentType &&
-contentType.includes("application/json")
-) {
-return response.json();
-}
+  if (contentType && contentType.includes("application/json")) {
+    return response.json();
+  }
 
-return null;
+  return null;
 }
 
 // ======================================
 // REQUEST GENERAL
 // ======================================
 
-async function request(
-endpoint,
-options = {}
-) {
-const {
-method = "GET",
-body = undefined,
-authenticated = false,
-headers: customHeaders = {}
-} = options;
+async function request(endpoint, options = {}) {
+  const {
+    method = "GET",
+    body = undefined,
+    authenticated = false,
+    headers: customHeaders = {}
+  } = options;
 
-const headers = {
-Accept: "application/json",
-...customHeaders
-};
+  const headers = {
+    Accept: "application/json",
+    ...customHeaders
+  };
 
-// ======================================
-// BODY JSON
-// ======================================
+  // ======================================
+  // BODY JSON
+  // ======================================
 
-if (body !== undefined) {
-headers["Content-Type"] =
-"application/json";
-}
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
 
-// ======================================
-// AUTENTICACION
-// ======================================
+  // ======================================
+  // AUTENTICACION
+  // ======================================
 
-if (authenticated) {
-const token = getToken();
+  if (authenticated) {
+    const token = getToken();
 
-if (!token) {
-const authError =
-new Error("Sesión no disponible");
+    if (!token) {
+      const authError = new Error("Sesión no disponible");
+      authError.status = 401;
+      throw authError;
+    }
 
-authError.status = 401;
-throw authError;
-}
+    headers.Authorization = `Bearer ${token}`;
+  }
 
-headers.Authorization =
-`Bearer ${token}`;
-}
+  // ======================================
+  // EJECUTAR PETICION
+  // ======================================
 
-// ======================================
-// EJECUTAR PETICION
-// ======================================
+  let response;
 
-let response;
+  try {
+    response = await fetch(buildUrl(endpoint), {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+  } catch {
+    const networkError = new Error(
+      "No fue posible conectar con el servidor"
+    );
+    networkError.status = 0;
+    throw networkError;
+  }
 
-try {
-response = await fetch(
-buildUrl(endpoint),
-{
-method,
-headers,
-body:
-body !== undefined
-? JSON.stringify(body)
-: undefined
-}
-);
-} catch {
-const networkError =
-new Error(
-"No fue posible conectar con el servidor"
-);
+  // ======================================
+  // PROCESAR RESPUESTA
+  // ======================================
 
-networkError.status = 0;
+  const data = await parseResponse(response);
 
-throw networkError;
-}
+  // ======================================
+  // MANEJAR ERROR HTTP
+  // ======================================
 
-// ======================================
-// PROCESAR RESPUESTA
-// ======================================
+  if (!response.ok) {
+    const requestError = new Error(
+      data?.message || `Error HTTP ${response.status}`
+    );
+    requestError.status = response.status;
+    requestError.data = data;
+    throw requestError;
+  }
 
-const data =
-await parseResponse(response);
-
-// ======================================
-// MANEJAR ERROR HTTP
-// ======================================
-
-if (!response.ok) {
-const requestError =
-new Error(
-data?.message ||
-`Error HTTP ${response.status}`
-);
-
-requestError.status =
-response.status;
-
-requestError.data =
-data;
-
-throw requestError;
-}
-
-return data;
+  return data;
 }
 
 // ======================================
 // GET
 // ======================================
 
-function get(
-endpoint,
-authenticated = false
-) {
-return request(
-endpoint,
-{
-method: "GET",
-authenticated
-}
-);
+function get(endpoint, authenticated = false) {
+  return request(endpoint, {
+    method: "GET",
+    authenticated
+  });
 }
 
 // ======================================
 // POST
 // ======================================
 
-function post(
-endpoint,
-body,
-authenticated = false
-) {
-return request(
-endpoint,
-{
-method: "POST",
-body,
-authenticated
-}
-);
+function post(endpoint, body, authenticated = false) {
+  return request(endpoint, {
+    method: "POST",
+    body,
+    authenticated
+  });
 }
 
 // ======================================
 // PUT
 // ======================================
 
-function put(
-endpoint,
-body,
-authenticated = true
-) {
-return request(
-endpoint,
-{
-method: "PUT",
-body,
-authenticated
-}
-);
+function put(endpoint, body, authenticated = true) {
+  return request(endpoint, {
+    method: "PUT",
+    body,
+    authenticated
+  });
 }
 
 // ======================================
 // PATCH
 // ======================================
 
-function patch(
-endpoint,
-body,
-authenticated = true
-) {
-return request(
-endpoint,
-{
-method: "PATCH",
-body,
-authenticated
-}
-);
+function patch(endpoint, body, authenticated = true) {
+  return request(endpoint, {
+    method: "PATCH",
+    body,
+    authenticated
+  });
 }
 
 // ======================================
 // DELETE
 // ======================================
 
-function remove(
-endpoint,
-authenticated = true
-) {
-return request(
-endpoint,
-{
-method: "DELETE",
-authenticated
-}
-);
+function remove(endpoint, authenticated = true) {
+  return request(endpoint, {
+    method: "DELETE",
+    authenticated
+  });
 }
 
 // ======================================
@@ -250,11 +191,11 @@ authenticated
 // ======================================
 
 const apiClient = {
-get,
-post,
-put,
-patch,
-delete: remove
+  get,
+  post,
+  put,
+  patch,
+  delete: remove
 };
 
 export default apiClient;
